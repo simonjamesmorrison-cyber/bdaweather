@@ -12,21 +12,23 @@ A live, sky-driven weather site for Bermuda. The sky, clouds, rain, wind and lig
   It translates both into the shape the page uses (sky states, the four parts of the day, hour by hour, the 14-day forecast) and caches the result at the edge for 15 minutes.
 - `src/Main.dc.html` is the design source, exported from the design canvas. `build.py` turns it into `public/index.html`. Re-run it after design changes: `python3 build.py`.
 
-## Deploy on Cloudflare Pages (connected to GitHub)
+## Deploy on Cloudflare (Workers, connected to GitHub)
 
-1. In the Cloudflare dashboard, go to **Workers & Pages → Create → Pages → Connect to Git** and pick this repository.
-2. Build settings:
-   - Framework preset: **None**
+1. In the Cloudflare dashboard: **Compute → Workers & Pages → Create application → Import a repository**, then pick this repository.
+2. Settings:
+   - Project name: **bdaweather**
    - Build command: *(leave empty)*
-   - Build output directory: **public**
-3. Select **Save and Deploy**. The site is live at `https://<project-name>.pages.dev` in about a minute. The `functions/` folder is picked up automatically.
+   - Deploy command: **npx wrangler deploy**
+3. Select **Create and deploy**. The site goes live at `https://bdaweather.<your-subdomain>.workers.dev`.
 
-Every push to `main` deploys again automatically.
+`wrangler.jsonc` serves `public/` as static files and runs `worker/index.js` for `/api/weather`. Every push to `main` deploys again automatically.
+
+The `functions/` folder also lets the same repo run on Cloudflare Pages (output directory `public`, no build command).
 
 ### Optional
 
 - **Keep it private while testing:** Cloudflare dashboard → Zero Trust → Access → add an application for the `*.pages.dev` address.
-- **Custom domain:** in the Pages project, open **Custom domains** and add `bdaweather.com` once you own it.
+- **Custom domain:** in the Worker's **Settings → Domains & Routes**, add a custom domain such as `weather.cahowstudio.com`, and add `bdaweather.com` once you own it.
 
 ## Data and licences
 
