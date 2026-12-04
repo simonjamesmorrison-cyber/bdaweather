@@ -92,7 +92,7 @@ header{position:relative}
 .burger,.logo{position:relative;z-index:60}
 @keyframes navFade{from{opacity:0}to{opacity:1}}
 .slit-today{display:none!important}
-.hdrdate{font-size:11px!important;letter-spacing:.12em!important}
+.hdrdate{font-size:11px!important;letter-spacing:.12em!important;gap:9px!important;margin-left:-16px!important}
 .moon{left:auto!important;right:28px;top:178px!important;width:52px;height:52px}
 .sun{left:auto!important;right:-60px;top:150px!important;width:160px;height:160px;margin:-80px 0 0 0}
 .hero-eyebrow{font-size:12px!important;letter-spacing:.1em!important;white-space:nowrap}
@@ -185,7 +185,7 @@ header{position:relative}
 <a href="#" class="logo" aria-label="bdaweather home" style="display: flex; align-items: baseline; text-decoration: none; color: #fff; font-size: 30px; letter-spacing: -0.03em; line-height: 1">
 <span style="font-weight: 800">bda</span><span style="font-weight: 300">weather</span>
 </a>
-<span class="hdrdate" style="font-size: 13px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #FFD3E1; white-space: nowrap">{{headerDate}}</span>
+<span class="hdrdate" style="display: inline-flex; align-items: center; gap: 12px; margin-left: -14px; font-size: 13px; font-weight: 800; letter-spacing: 0.16em; line-height: 1; text-transform: uppercase; color: #FFD3E1; white-space: nowrap"><span aria-hidden="true" style="width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.7)"></span><span style="padding-top: 1px">{{headerDate}}</span></span>
 <nav id="main-nav" aria-label="Main" class="{{navClass}}" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0px; margin-left: -10px">
 <a href="Forecast.dc.html" style="padding: 12px 10px; font-size: 15px; font-weight: 500; text-decoration: none">Forecast</a>
 <a href="Marine.dc.html" style="padding: 12px 10px; font-size: 15px; font-weight: 500; text-decoration: none">Marine</a>
