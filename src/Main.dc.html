@@ -125,6 +125,23 @@ header{position:relative}
 .slit .s-wind{display:none}
 }
 /* Performance: skip off-screen panels, pause the sky behind open views, lighter clouds on phones */
+.tldup{display:none!important}
+@media (max-width:760px){
+/* Snapshot strip: no selected state, slow continuous loop (the second copy makes it seamless) */
+.tlwrap{overflow:hidden}
+.tl{flex:none!important;width:max-content;overflow:visible!important;gap:0!important;animation:tlLoop 40s linear infinite!important}
+.tl::after{display:none!important}
+.tldup{display:flex!important}
+.tlbtn{flex:0 0 136px!important;box-shadow:none!important;border-right:1px solid rgba(255,255,255,.12)!important;padding:18px 16px 20px!important}
+.modal-open .tl{animation-play-state:paused!important}
+/* Spacing: more air from the links down */
+.xlinks{margin:6px 0 0!important;row-gap:4px!important}
+.datanote{padding-bottom:12px!important;line-height:1.45}
+.days{padding-top:30px!important;gap:12px!important}
+.days-head{padding:0 2px 2px!important}
+}
+@keyframes tlLoop{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (max-width:760px) and (prefers-reduced-motion:reduce){.tl{animation:none!important;overflow-x:auto!important;width:auto}.tldup{display:none!important}}
 .hcol{content-visibility:auto;contain-intrinsic-size:auto 800px}
 .modal-open .skylayer *{animation-play-state:paused!important}
 @media (max-width:760px){
@@ -236,6 +253,13 @@ header{position:relative}
 <div class="scroller tl" onWheel="{{wheel}}" onPointerDown="{{dragStart}}" onPointerMove="{{dragMove}}" onPointerUp="{{dragEnd}}" onPointerLeave="{{dragEnd}}" style="{{timelineStyle}}">
 <sc-for list="{{partItems}}" as="item" hint-placeholder-count="5">
 <div class="tlbtn" style="{{item.style}}">
+<span class="tl-top" style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase">{{item.top}}</span>
+<span style="display: flex; align-items: center; gap: 8px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{item.i0}}"></path><path d="{{item.i1}}"></path><path d="{{item.i2}}"></path></svg><span style="font-family: 'Source Serif 4', Georgia, serif; font-size: 23px; font-weight: 500; letter-spacing: -0.01em">{{item.temp}}</span></span>
+<span class="tl-brief" style="font-size: 13px; font-weight: 400">{{item.brief}}</span>
+</div>
+</sc-for>
+<sc-for list="{{partItems}}" as="item" hint-placeholder-count="0">
+<div class="tlbtn tldup" aria-hidden="true" style="{{item.style}}">
 <span class="tl-top" style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase">{{item.top}}</span>
 <span style="display: flex; align-items: center; gap: 8px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{item.i0}}"></path><path d="{{item.i1}}"></path><path d="{{item.i2}}"></path></svg><span style="font-family: 'Source Serif 4', Georgia, serif; font-size: 23px; font-weight: 500; letter-spacing: -0.01em">{{item.temp}}</span></span>
 <span class="tl-brief" style="font-size: 13px; font-weight: 400">{{item.brief}}</span>
