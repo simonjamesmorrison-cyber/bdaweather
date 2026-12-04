@@ -7,9 +7,6 @@
     "directory": "./public",
     "binding": "ASSETS"
   },
-  "routes": [
-    { "pattern": "weather.cahowstudio.com", "custom_domain": true }
-  ],
   "workers_dev": true,
   "observability": { "enabled": true }
 }
