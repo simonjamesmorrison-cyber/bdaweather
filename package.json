@@ -1,0 +1,2 @@
+{ "name": "bdaweather", "private": true, "type": "module",
+  "scripts": { "build": "python3 build.py", "deploy": "wrangler pages deploy public --project-name bdaweather" } }
