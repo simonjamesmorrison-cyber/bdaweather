@@ -89,7 +89,7 @@ page = f'''<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>bdaweather.com</title>
+<title>bdaweather</title>
 <meta name="description" content="Live weather for Bermuda.">
 <meta name="theme-color" content="#081A3A">
 {link}
@@ -99,6 +99,8 @@ html,body{{margin:0;background:var(--ground);color:var(--ink)}}
 body{{font-family:"DM Sans",system-ui,sans-serif}}
 {css}
 .datanote{{display:inline}}
+/* Live site: main menu hidden for now */
+.mainnav,.burger{{display:none!important}}
 @media (max-width:760px){{.datanote{{flex:1 1 100%;margin-left:0!important;padding-bottom:6px}}}}
 .pv{{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;font:500 13px "DM Sans",system-ui,sans-serif;color:#0B2447}}
 .pv>button{{width:36px;height:36px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.82);color:#0B2447;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer;opacity:.75}}
