@@ -128,7 +128,11 @@ header{position:relative}
 .tldup{display:none!important}
 @media (max-width:760px){
 /* Snapshot strip: no selected state, slow continuous loop (the second copy makes it seamless) */
-.tlwrap{overflow:hidden}
+.tlwrap{overflow-x:auto!important;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
+.tlwrap::-webkit-scrollbar{display:none}
+.tlwrap.manual .tl{animation:none!important}
+.tlwrap.manual .tldup{display:none!important}
+
 .tl{flex:none!important;width:max-content;overflow:visible!important;gap:0!important;animation:tlLoop 40s linear infinite!important}
 .tl::after{display:none!important}
 .tldup{display:flex!important}
@@ -249,7 +253,7 @@ header{position:relative}
 <button type="button" class="xlink" onClick="{{toggleFortnight}}" aria-haspopup="dialog" aria-expanded="{{fnExpanded}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4z"></path><path d="M4 10h16M8 3v4M16 3v4"></path><path d="M8 14h2M14 14h2M8 17h2"></path></svg><span>14-day forecast</span></button>
 </div>
 
-<section aria-label="Day timeline" class="tlwrap" style="display: flex; flex-wrap: wrap; align-items: stretch; margin: 0 -28px -24px; padding: 0; background: #081A3A">
+<section aria-label="Day timeline" class="tlwrap" onTouchStart="{{tlHold}}" onPointerDown="{{tlHold}}" onWheel="{{tlHold}}" style="display: flex; flex-wrap: wrap; align-items: stretch; margin: 0 -28px -24px; padding: 0; background: #081A3A">
 <div class="scroller tl" onWheel="{{wheel}}" onPointerDown="{{dragStart}}" onPointerMove="{{dragMove}}" onPointerUp="{{dragEnd}}" onPointerLeave="{{dragEnd}}" style="{{timelineStyle}}">
 <sc-for list="{{partItems}}" as="item" hint-placeholder-count="5">
 <div class="tlbtn" style="{{item.style}}">
@@ -885,6 +889,16 @@ class Component extends DCLogic {
       heroStyle: 'flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 24px 0 8px; animation: ' + (st.anim === 'part' ? (st.flip ? 'fadeB' : 'fadeA') + ' .45s ease-out both;' : (st.flip ? 'inRightB' : 'inRightA') + ' .6s cubic-bezier(.2,.8,.2,1) both;'),
       timelineStyle: 'flex: 1 1 520px; min-width: 0; display: flex; gap: 0; padding: 0 12px; overflow-x: auto; animation: ' + (st.anim === 'part' ? 'none;' : (st.flip ? 'inRightB' : 'inRightA') + ' .6s cubic-bezier(.2,.8,.2,1) .08s both;'),
       wheel: (e) => { const el = e.currentTarget; if (el.scrollWidth > el.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) el.scrollLeft += e.deltaY; },
+      // Mobile: first touch on the looping strip stops it where it is and hands over to normal scrolling
+      tlHold: (e) => {
+        const w = e.currentTarget; if (w._manual) return;
+        let mob = false; try { mob = window.matchMedia('(max-width: 760px)').matches; } catch (er) {}
+        if (!mob) return;
+        const tl = w.querySelector('.tl'); if (!tl) return;
+        let x = 0; try { x = -new DOMMatrixReadOnly(getComputedStyle(tl).transform).m41; } catch (er) {}
+        const half = tl.scrollWidth / 2; if (half > 0 && x >= half) x -= half;
+        w._manual = true; w.classList.add('manual'); w.scrollLeft = x;
+      },
       dragStart: (e) => { if (e.pointerType !== 'mouse' || e.button !== 0) return; const el = e.currentTarget; el._drag = { x: e.clientX, l: el.scrollLeft, moved: false }; el.style.scrollSnapType = 'none'; },
       dragMove: (e) => { const el = e.currentTarget, d = el._drag; if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 4) d.moved = true; el.scrollLeft = d.l - dx; if (d.moved) el.style.cursor = 'grabbing'; },
       dragEnd: (e) => { const el = e.currentTarget, d = el._drag; if (!d) return; el._drag = null; el.style.cursor = ''; el.style.scrollSnapType = ''; if (d.moved) { const stop = (ev) => { ev.stopPropagation(); ev.preventDefault(); }; el.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => el.removeEventListener('click', stop, { capture: true }), 0); } },
