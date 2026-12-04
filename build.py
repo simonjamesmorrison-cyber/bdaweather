@@ -64,7 +64,6 @@ s = rep(s, ", Hx, P ? P.span : null, NEXTDAY.today)", ", Hx, P ? P.span : null, 
 s = rep(s, ", 6, P ? P.span : null, NEXTDAY[D.id])", ", 6, P ? P.span : null, NEXTDAY[D.id], +D.id.slice(1))")
 s = rep(s, ", 6, null, NEXTDAY[sd.id])", ", 6, null, NEXTDAY[sd.id], +sd.id.slice(1))")
 # Dates and labels that were written for the 21 Oct sample
-s = rep(s, "' · Wed 21 Oct'", "' · ' + TODAY.abbr + ' ' + TODAY.date")
 s = rep(s, "'Today and tonight · Wednesday 21 Oct'", "'Today and tonight · ' + TODAY.dow + ' ' + TODAY.date")
 s = rep(s, "meta: 'Forecast issued 5:30 am Wednesday'", "meta: W ? 'Forecast updated ' + W.updated : 'Forecast issued 5:30 am Wednesday'")
 s = rep(s, "meta: 'Forecast issued 5:30 am',", "meta: W ? 'Forecast updated ' + W.updated : 'Forecast issued 5:30 am',")

@@ -94,6 +94,7 @@ header{position:relative}
 .burger,.logo{position:relative;z-index:60}
 @keyframes navFade{from{opacity:0}to{opacity:1}}
 .slit-today{display:none!important}
+.hdrdate{font-size:11px!important;letter-spacing:.12em!important}
 .moon{left:auto!important;right:28px;top:178px!important;width:52px;height:52px}
 .sun{left:auto!important;right:-60px;top:150px!important;width:160px;height:160px;margin:-80px 0 0 0}
 .hero-eyebrow{font-size:12px!important;letter-spacing:.1em!important;white-space:nowrap}
@@ -202,6 +203,7 @@ header{position:relative}
 <a href="#" class="logo" aria-label="bdaweather home" style="display: flex; align-items: baseline; text-decoration: none; color: #fff; font-size: 30px; letter-spacing: -0.03em; line-height: 1">
 <span style="font-weight: 800">bda</span><span style="font-weight: 300">weather</span>
 </a>
+<span class="hdrdate" style="font-size: 13px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #FFD3E1; white-space: nowrap">{{headerDate}}</span>
 <nav id="main-nav" aria-label="Main" class="{{navClass}}" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0px; margin-left: -10px">
 <a href="https://weather.bm/forecastPublicExtended.asp" style="padding: 12px 10px; font-size: 15px; font-weight: 500; text-decoration: none">Forecast</a>
 <a href="https://weather.bm/marineforecast.asp" style="padding: 12px 10px; font-size: 15px; font-weight: 500; text-decoration: none">Marine</a>
@@ -223,7 +225,7 @@ header{position:relative}
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px">
 <sc-if value="{{isLive}}" hint-placeholder-val="{{ true }}"><span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; background: rgba(8,26,58,.6); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase"><span class="livedot" aria-hidden="true"></span>Live</span></sc-if>
 <sc-if value="{{isForecast}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 10px; border-radius: 999px; background: #fff; color: #0B2447; text-shadow: none; font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4z"></path><path d="M4 10h16M8 3v4M16 3v4"></path></svg>Forecast</span></sc-if>
-<p class="hero-eyebrow" style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: #FFD3E1">{{v.eyebrow}}</p>
+<sc-if value="{{v.eyebrow}}" hint-placeholder-val="{{ true }}"><p class="hero-eyebrow" style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: #FFD3E1">{{v.eyebrow}}</p></sc-if>
 </div>
 <div class="herorow" style="display: flex; align-items: center; gap: 24px">
 <div style="font-family: 'Source Serif 4', Georgia, serif; font-size: clamp(110px, 13vw, 196px); font-weight: 300; line-height: 0.85; letter-spacing: -0.035em">{{v.temp}}</div>
@@ -525,13 +527,15 @@ class Component extends DCLogic {
 
   bmNow() {
     const d = new Date();
-    let h = 21, label = '9:43 pm';
+    let h = 21, label = '9:43 pm', day = '';
     try {
       h = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: 'Atlantic/Bermuda', hour: '2-digit', hourCycle: 'h23' }).format(d), 10);
       label = d.toLocaleTimeString('en-US', { timeZone: 'Atlantic/Bermuda', hour: 'numeric', minute: '2-digit' }).toLowerCase();
+      const pt = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Atlantic/Bermuda', weekday: 'short', day: 'numeric', month: 'short' }).formatToParts(d).forEach((x) => { pt[x.type] = x.value; });
+      day = pt.weekday + ' ' + pt.day + ' ' + pt.month;
     } catch (e) {}
     if (isNaN(h)) h = 21;
-    return { h: h, label: label };
+    return { h: h, label: label, day: day };
   }
 
   renderVals() {
@@ -719,7 +723,7 @@ class Component extends DCLogic {
     if (isToday && part === 'now') {
       const pd = TPERIODS[curP];
       tod = todFor(H); cond = pd.cond;
-      v = { eyebrow: 'Now · ' + now.label + ' · ' + TODAY.abbr + ' ' + TODAY.date, temp: deg(OBS.c, OBS.f), cond: pd.text, hiLo: 'High ' + deg(TODAY.hi, TODAY.hiF), meta: 'Observed ' + OBS.time + ', ' + (OBS.source === 'model estimate' ? 'model estimate' : 'L.F. Wade International Airport'), details: stat(OBS.wind, OBS.mph, OBS.hum, pd.rain, pd.label, pd.uv, pd.uvTxt), hourlyTitle: 'Today and tonight · ' + TODAY.dow + ' ' + TODAY.date };
+      v = { eyebrow: '', temp: deg(OBS.c, OBS.f), cond: pd.text, hiLo: 'High ' + deg(TODAY.hi, TODAY.hiF), meta: 'Observed ' + OBS.time + ', ' + (OBS.source === 'model estimate' ? 'model estimate' : 'L.F. Wade International Airport'), details: stat(OBS.wind, OBS.mph, OBS.hum, pd.rain, pd.label, pd.uv, pd.uvTxt), hourlyTitle: 'Today and tonight · ' + TODAY.dow + ' ' + TODAY.date };
     } else if (P) {
       tod = P.tod; cond = P.cond;
       v = { eyebrow: P.label + ' · ' + (D.abbr || D.short) + ' ' + D.date, temp: deg(P.c, P.f), cond: P.text, hiLo: isToday ? 'High ' + deg(TODAY.hi, TODAY.hiF) : 'High ' + deg(D.hi, D.hiF) + ', low ' + deg(D.lo, D.loF), meta: W ? 'Forecast updated ' + W.updated : 'Forecast issued 5:30 am', details: stat(P.wind, P.mph, P.hum, P.rain, P.rain >= 30 ? 'Showers possible' : 'Mostly dry', P.uv, P.uvTxt), hourlyTitle: D.dow + ' · ' + P.label.toLowerCase() + ' highlighted' };
@@ -935,6 +939,7 @@ class Component extends DCLogic {
     return {
       accent: accent,
       dataNote: W ? 'Live data · Updated ' + W.updated + ' · Forecast: Open-Meteo · Obs: aviationweather.gov' : 'Sample data · Live feed unavailable',
+      headerDate: now.day,
       rootStyle: 'position: relative; display: flex; flex-wrap: wrap; min-height: 100vh; overflow: hidden; font-family: "DM Sans", system-ui, sans-serif; color: #fff; background-color: ' + SKIES[tod][1] + ';',
       skyLayers, clouds, drops, bolts, sunStyle, moonStyle, starsStyle, ocLight, ocDark, rainStyle, flashStyle,
       v, partItems, slits, modalStyle, sheetStyle, fnStyle,
