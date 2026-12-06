@@ -198,6 +198,8 @@ body{{font-family:"DM Sans",system-ui,sans-serif}}
 
 {s}
 
+  // Scene preview controls are hidden unless the page is opened with ?preview
+  let PREVIEW = false; try {{ PREVIEW = new URLSearchParams(location.search).has('preview'); }} catch (e) {{}}
   const TODS = ['auto', 'dawn', 'morning', 'day', 'dusk', 'evening', 'night'];
   const WXS = ['auto', 'sunny', 'sunbreaks', 'partly', 'mostly', 'rain', 'storm'];
   const WINDS = ['auto', 'calm', 'breezy', 'windy'];
@@ -209,7 +211,7 @@ body{{font-family:"DM Sans",system-ui,sans-serif}}
         H('select', {{ id: id, value: st[key], onChange: (e) => this.setState({{ [key]: e.target.value }}) }}, opts.map((o) => H('option', {{ key: o, value: o }}, o))));
       return H(React.Fragment, null,
         H(Component, {{ timeOfDay: st.timeOfDay, weather: st.weather, wind: st.wind, warningActive: st.warningActive }}),
-        H('div', {{ className: 'pv' }},
+        PREVIEW && H('div', {{ className: 'pv' }},
           st.open ? H('div', {{ className: 'pv-panel', role: 'group', 'aria-label': 'Scene preview' }},
             sel('pv-tod', 'Time of day', 'timeOfDay', TODS),
             sel('pv-wx', 'Weather', 'weather', WXS),
