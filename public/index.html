@@ -175,10 +175,42 @@ header{position:relative}
 @keyframes flash{0%,90%,100%{opacity:0}91%{opacity:.5}92%{opacity:.08}93.5%{opacity:.38}95%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.hcloud,.ctrack,.drop,.stars,.flash{animation:none}}
 
-.datanote{display:inline}
+.sitefoot .datanote{padding:0!important;font-size:12px;line-height:1.45;opacity:.8}
 /* Live site: main menu hidden for now */
 .mainnav,.burger{display:none!important}
-@media (max-width:760px){.datanote{flex:1 1 100%;margin-left:0!important;padding-bottom:6px}}
+.livedot.stale{animation:none;background:#A9B6CC;box-shadow:none}
+/* Day list: low-high range bars */
+.s-bar{display:none}
+@media (max-width:1100px){
+.slit .s-bar{display:block;order:7;position:relative;flex:0 0 64px;height:6px;border-radius:3px;background:rgba(255,255,255,.16)}
+.slit[aria-pressed="true"] .s-bar{background:rgba(11,36,71,.18)}
+.slit .s-bar>span{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#8EC5FF,#F7A8C4)}
+.slit[aria-pressed="true"] .s-bar>span{background:#0B2447}
+.slit .s-lo{order:6!important}
+.slit .s-hi{order:8!important;font-size:22px!important}
+.slit .s-chev{order:9!important}
+.slit .sideways{order:10!important}
+}
+@media (max-width:760px){
+/* Compact hero: number, condition and key stats in one screen */
+.leftcol{gap:14px!important}
+.skyroot section[aria-live]{gap:10px!important;padding:6px 0 0!important;justify-content:flex-start!important}
+.herorow>div:first-child{font-size:88px!important}
+.herorow .heroicon{width:52px!important;height:52px!important}
+.hero-cond{min-height:0!important;font-size:22px!important}
+.hero-meta{min-height:0!important;font-size:14px!important;opacity:.9}
+.dtoggle{display:none!important}
+.details{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;max-width:none!important;margin:4px 0 0!important;padding:12px 14px!important;gap:12px 10px!important;border-radius:16px;background:rgba(8,26,58,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.details>div{border-right:0!important;margin-right:0!important;padding:0!important}
+.details dd:first-of-type{font-size:16px!important}
+.details dd+dd{min-height:0!important;font-size:11px!important;opacity:.8}
+/* Today joins the day list */
+.slit-today{display:flex!important}
+.slit-today .s-chev{visibility:hidden}
+.slit{gap:10px!important}
+.slit .s-num{display:none}
+.slit .sideways{padding-left:46px!important}
+}
 .pv{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;font:500 13px "DM Sans",system-ui,sans-serif;color:#0B2447}
 .pv>button{width:36px;height:36px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.82);color:#0B2447;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer;opacity:.75}
 .pv>button:hover,.pv>button[aria-expanded="true"]{opacity:1}
@@ -248,7 +280,7 @@ header{position:relative}
 
 <section aria-live="polite" style="{{heroStyle}}">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px">
-<sc-if value="{{isLive}}" hint-placeholder-val="{{ true }}"><span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; background: rgba(8,26,58,.6); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase"><span class="livedot" aria-hidden="true"></span>Live</span></sc-if>
+<sc-if value="{{isLive}}" hint-placeholder-val="{{ true }}"><span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; background: rgba(8,26,58,.6); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase"><span class="{{liveDotClass}}" aria-hidden="true"></span>{{liveLabel}}</span></sc-if>
 <sc-if value="{{isForecast}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 10px; border-radius: 999px; background: #fff; color: #0B2447; text-shadow: none; font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4z"></path><path d="M4 10h16M8 3v4M16 3v4"></path></svg>Forecast</span></sc-if>
 <sc-if value="{{v.eyebrow}}" hint-placeholder-val="{{ true }}"><p class="hero-eyebrow" style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: #FFD3E1">{{v.eyebrow}}</p></sc-if>
 </div>
@@ -273,7 +305,6 @@ header{position:relative}
 <div class="xlinks" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px; margin-bottom: -8px">
 <sc-if value="{{isToday}}" hint-placeholder-val="{{ true }}"><button type="button" class="xlink" onClick="{{toggleDrawer}}" aria-haspopup="dialog" aria-expanded="{{drawerExpanded}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z"></path><path d="M12 7v5l3 2"></path></svg><span>Hour by hour</span></button></sc-if>
 <button type="button" class="xlink" onClick="{{toggleFortnight}}" aria-haspopup="dialog" aria-expanded="{{fnExpanded}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4z"></path><path d="M4 10h16M8 3v4M16 3v4"></path><path d="M8 14h2M14 14h2M8 17h2"></path></svg><span>14-day forecast</span></button>
-<span class="datanote" style="margin-left: auto; font-size: 12px; font-weight: 500; opacity: .85; text-shadow: 0 1px 8px rgba(4,12,32,.6)">{{dataNote}}</span>
 </div>
 
 <section aria-label="Day timeline" class="tlwrap" onTouchStart="{{tlHold}}" onPointerDown="{{tlHold}}" onWheel="{{tlHold}}" style="display: flex; flex-wrap: wrap; align-items: stretch; margin: 0 -28px -24px; padding: 0; background: #081A3A">
@@ -298,12 +329,13 @@ header{position:relative}
 </div>
 
 <nav aria-label="Forecast days" class="days" style="position: relative; flex: 0 1 470px; min-width: 0; min-height: 360px; display: flex; align-items: stretch">
-<h2 class="days-head" style="margin: 0; padding: 22px 16px 12px; background: #081A3A; font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #FFD3E1">Next 4 days</h2>
+<h2 class="days-head" style="margin: 0; padding: 22px 16px 12px; background: #081A3A; font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #FFD3E1">5-day forecast</h2>
 <sc-for list="{{slits}}" as="sl" hint-placeholder-count="5">
 <button type="button" class="{{sl.cls}}" onClick="{{sl.pick}}" aria-pressed="{{sl.pressed}}" aria-label="{{sl.aria}}" style="{{sl.style}}">
 <span class="s-dow" style="font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase">{{sl.dow}}</span>
 <span class="s-num" style="font-size: 20px; font-weight: 300; line-height: 1; letter-spacing: -0.02em; margin-top: -2px">{{sl.num}}</span>
 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="s-ic" style="margin-top: 22px"><path d="{{sl.i0}}"></path><path d="{{sl.i1}}"></path><path d="{{sl.i2}}"></path></svg>
+<span class="s-bar" aria-hidden="true"><span style="{{sl.bar}}"></span></span>
 <span class="s-hi" style="font-family: 'Source Serif 4', Georgia, serif; font-size: 36px; font-weight: 400; line-height: 1; letter-spacing: -0.03em; margin-top: 6px">{{sl.hi}}</span>
 <span class="s-lo" style="font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; font-weight: 400; line-height: 1">{{sl.lo}}</span>
 <span class="sideways" style="flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: flex-end; font-size: 17px; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; padding: 12px 0">{{sl.text}}</span>
@@ -319,6 +351,7 @@ header{position:relative}
 <span>Designed and built by</span>
 <img src="/cahow-studio.svg" alt="Cahow Studio" width="116" height="24" style="display: block; height: 24px; width: auto">
 </a>
+<span class="datanote">{{dataNote}}</span>
 <span>© {{footYear}} bdaweather</span>
 </footer>
 
@@ -589,6 +622,7 @@ class Component extends DCLogic {
     const drawer = !!st.drawer;
     const now = this.bmNow();
     const H = now.h;
+    const ago = (m) => { m = Math.max(0, Math.round(m)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' hr ago'; };
     const W = (typeof window !== 'undefined' && window.WX) || null;
 
     // BWS public forecast, issued 5:30 am Wed 21 Oct 2026. Per-period temps, humidity, UV, future wind and hourly are sample values.
@@ -762,8 +796,8 @@ class Component extends DCLogic {
     let tod, cond, v, hours;
     if (isToday && part === 'now') {
       const pd = TPERIODS[curP];
-      tod = todFor(H); cond = pd.cond;
-      v = { eyebrow: '', temp: deg(OBS.c, OBS.f), cond: pd.text, hiLo: 'High ' + deg(TODAY.hi, TODAY.hiF), meta: 'Observed ' + OBS.time + ', ' + (OBS.source === 'model estimate' ? 'model estimate' : 'L.F. Wade International Airport'), details: stat(OBS.wind, OBS.mph, OBS.hum, pd.rain, pd.label, pd.uv, pd.uvTxt), hourlyTitle: 'Today and tonight · ' + TODAY.dow + ' ' + TODAY.date };
+      tod = todFor(H); cond = OBS.cond || pd.cond;
+      v = { eyebrow: '', temp: deg(OBS.c, OBS.f), cond: OBS.text ? OBS.text + (pd.rain >= 30 && !OBS.near && OBS.cond !== 'rain' && OBS.cond !== 'storm' ? ', chance of showers' : '') : pd.text, hiLo: 'High ' + deg(TODAY.hi, TODAY.hiF), meta: 'Observed ' + OBS.time + ', ' + (OBS.source === 'model estimate' ? 'model estimate' : 'L.F. Wade Airport'), details: stat(OBS.wind, OBS.mph, OBS.hum, pd.rain, pd.label, pd.uv, pd.uvTxt), hourlyTitle: 'Today and tonight · ' + TODAY.dow + ' ' + TODAY.date };
     } else if (P) {
       tod = P.tod; cond = P.cond;
       v = { eyebrow: P.label + ' · ' + (D.abbr || D.short) + ' ' + D.date, temp: deg(P.c, P.f), cond: P.text, hiLo: isToday ? 'High ' + deg(TODAY.hi, TODAY.hiF) : 'High ' + deg(D.hi, D.hiF) + ', low ' + deg(D.lo, D.loF), meta: W ? 'Forecast updated ' + W.updated : 'Forecast issued 5:30 am', details: stat(P.wind, P.mph, P.hum, P.rain, P.rain >= 30 ? 'Showers possible' : 'Mostly dry', P.uv, P.uvTxt), hourlyTitle: D.dow + ' · ' + P.label.toLowerCase() + ' highlighted' };
@@ -860,9 +894,11 @@ class Component extends DCLogic {
       const on = d.id === dayId;
       const s = 'flex: ' + (on ? '1.35' : '1') + ' 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 26px 4px 22px; border: 0; border-left: 1px solid rgba(255,255,255,.08); box-shadow: -10px 0 28px rgba(2,8,24,.28); cursor: pointer; font-family: inherit; ' + (on ? 'background-color: ' + accent + '; color: #0B2447;' : 'background-color: ' + SLITBG[i] + '; color: #fff;');
       const ic = icon(d.cond, false);
+      const ALLD = [TODAY].concat(DAYS), bMn = Math.min.apply(null, ALLD.map((x) => x.lo)), bMx = Math.max.apply(null, ALLD.map((x) => x.hi)), bSp = (bMx - bMn) || 1;
+      const bar = 'left: ' + ((d.lo - bMn) / bSp * 100).toFixed(1) + '%; width: ' + Math.max(8, (d.hi - d.lo) / bSp * 100).toFixed(1) + '%;';
       return {
         dow: d.short, num: d.num, hi: deg(d.hi, d.hiF), lo: deg(d.lo, d.loF), text: d.text, rain: d.rain + '%', wind: d.wind,
-        rainColor: on ? '#8E1846' : accent, style: s, pressed: on ? 'true' : 'false',
+        rainColor: on ? '#8E1846' : accent, bar: bar, style: s, pressed: on ? 'true' : 'false',
         aria: d.dow + ' ' + d.date + ', ' + d.text + ', high ' + deg(d.hi, d.hiF) + ', low ' + deg(d.lo, d.loF),
         cls: d.id === 'today' ? 'slit slit-today' : 'slit',
         pick: () => {
@@ -978,7 +1014,17 @@ class Component extends DCLogic {
 
     return {
       accent: accent,
-      dataNote: W ? 'Live data · Updated ' + W.updated + ' · Forecast: Open-Meteo · Obs: aviationweather.gov' : 'Sample data · Live feed unavailable',
+      dataNote: (() => {
+        if (!W) return 'Sample data · live feed unavailable';
+        return 'Updated ' + ago((Date.now() - (W.generatedMs || Date.parse(W.generated))) / 60000) + ' · Forecast: Open-Meteo (CC BY 4.0) · Observations: NOAA Aviation Weather Center, TXKF';
+      })(),
+      liveLabel: (() => {
+        if (!W) return 'Sample';
+        if (OBS.source === 'model estimate') return 'Estimate';
+        const age = OBS.ms ? (Date.now() - OBS.ms) / 60000 : null;
+        return age != null && age <= 90 ? 'Live' : 'Observed ' + (age != null ? ago(age) : OBS.time);
+      })(),
+      liveDotClass: (W && OBS.ms && (Date.now() - OBS.ms) / 60000 <= 90) ? 'livedot' : 'livedot stale',
       headerDate: now.day,
       footYear: String(new Date().getFullYear()),
       rootStyle: 'position: relative; display: flex; flex-wrap: wrap; min-height: 100vh; overflow: hidden; font-family: "DM Sans", system-ui, sans-serif; color: #fff; background-color: ' + SKIES[tod][1] + ';',
@@ -1063,15 +1109,26 @@ class Component extends DCLogic {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 8000);
     try {
-      const r = await fetch('/api/weather', { signal: ctl.signal });
+      const r = await fetch('/api/weather', { signal: ctl.signal, cache: 'no-cache' });
       const j = await r.json();
       if (r.ok && j && !j.error && j.TODAY) window.WX = j;
     } catch (e) { /* keep the last good data, or the sample data */ }
     finally { clearTimeout(timer); }
   }
   const root = ReactDOM.createRoot(document.getElementById('app'));
-  loadWX().then(() => root.render(H(App)));
-  setInterval(loadWX, 15 * 60 * 1000);
+  let lastLoad = 0, loading = false;
+  async function refresh() {
+    if (loading) return;
+    loading = true;
+    try { await loadWX(); } finally { loading = false; lastLoad = Date.now(); root.render(H(App)); }
+  }
+  refresh();
+  setInterval(refresh, 10 * 60 * 1000);
+  // Phones pause background tabs, so check again whenever the page is shown
+  const stale = () => { if (document.visibilityState === 'visible' && Date.now() - lastLoad > 5 * 60 * 1000) refresh(); };
+  document.addEventListener('visibilitychange', stale);
+  window.addEventListener('focus', stale);
+  window.addEventListener('pageshow', stale);
 })();
 </script>
 </body>

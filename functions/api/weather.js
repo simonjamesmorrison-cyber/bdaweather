@@ -5,7 +5,7 @@
 
 const LAT = 32.364;
 const LON = -64.679;
-const CACHE_SECONDS = 900;
+const CACHE_SECONDS = 600;
 
 const OPEN_METEO =
   'https://api.open-meteo.com/v1/forecast' +
@@ -20,7 +20,7 @@ const UA = 'bdaweather.com test site (https://bdaweather.pages.dev)';
 
 export async function onRequestGet(context) {
   const cache = caches.default;
-  const key = new Request(new URL('/api/weather?v=2', context.request.url).toString(), { method: 'GET' });
+  const key = new Request(new URL('/api/weather?v=3', context.request.url).toString(), { method: 'GET' });
   const hit = await cache.match(key);
   if (hit) return hit;
 
@@ -129,6 +129,27 @@ function aggregateCond(conds) {
   keys.sort((a, b) => counts[b] - counts[a] || SEV[b] - SEV[a]);
   return keys[0];
 }
+
+// Sky condition from the airport METAR: cloud layers plus present weather.
+const COVER = { SKC: 0, CLR: 0, NSC: 0, NCD: 0, CAVOK: 0, FEW: 1, SCT: 2, BKN: 3, OVC: 4, OVX: 4, VV: 4 };
+export function metarCond(m) {
+  if (!m) return null;
+  const wx = String(m.wxString || '');
+  const near = /\bVC(SH|TS)/.test(wx);
+  const here = wx.replace(/\bVC\w+/g, '');
+  if (/TS/.test(here)) return { cond: 'storm', near: false };
+  if (/(RA|DZ|SH|GR|GS)/.test(here)) return { cond: 'rain', near: false };
+  let top = null;
+  const layers = Array.isArray(m.clouds) ? m.clouds : [];
+  layers.forEach((l) => { const c = COVER[String(l && l.cover || '').toUpperCase()]; if (c != null) top = Math.max(top == null ? 0 : top, c); });
+  if (top == null && m.cover) top = COVER[String(m.cover).toUpperCase()];
+  if (top == null) return null;
+  return { cond: ['sunny', 'sunbreaks', 'partly', 'mostly', 'mostly'][top], near };
+}
+const nowText = (cond, night, near) => {
+  const base = { sunny: night ? 'Clear' : 'Sunny', sunbreaks: night ? 'Mainly clear' : 'Sunny periods', partly: 'Partly cloudy', mostly: 'Mostly cloudy', rain: 'Showers', storm: 'Thunderstorms' }[cond];
+  return near ? base + ', showers nearby' : base;
+};
 
 export function shape(om, metar, nowMs) {
   const offset = (om.utc_offset_seconds || -3 * 3600) * 1000;
@@ -241,8 +262,11 @@ export function shape(om, metar, nowMs) {
       c: Math.round(t), f: toF(t), hum: hum ?? Math.round(om.current?.relative_humidity_2m ?? 0),
       wind: windStr(metar.wspd, wdir), mph: mph(metar.wspd),
       time: clock(obsLocal.getUTCHours(), obsLocal.getUTCMinutes()),
+      ms: metar.obsTime * 1000,
       source: 'L.F. Wade International Airport'
     };
+    const mc = metarCond(metar);
+    if (mc) { OBS.cond = mc.cond; OBS.near = mc.near; }
   }
   if (!OBS && om.current) {
     const cu = om.current;
@@ -250,12 +274,20 @@ export function shape(om, metar, nowMs) {
     OBS = {
       c: Math.round(cu.temperature_2m), f: toF(cu.temperature_2m), hum: Math.round(cu.relative_humidity_2m),
       wind: windStr(cu.wind_speed_10m, cu.wind_direction_10m), mph: mph(cu.wind_speed_10m),
-      time: clock(hh, mm), source: 'model estimate'
+      time: clock(hh, mm), source: 'model estimate',
+      cond: condFor(cu.weather_code)
     };
+  }
+  if (OBS && OBS.cond) {
+    const rise = D.sunrise[d0] ? D.sunrise[d0].split('T')[1] : '06:30';
+    const set = D.sunset[d0] ? D.sunset[d0].split('T')[1] : '18:00';
+    const hm = String(localHour).padStart(2, '0') + ':' + String(local.getUTCMinutes()).padStart(2, '0');
+    OBS.text = nowText(OBS.cond, hm < rise || hm >= set, OBS.near);
   }
 
   return {
     generated: new Date(nowMs).toISOString(),
+    generatedMs: nowMs,
     updated: clock(localHour, local.getUTCMinutes()),
     baseDate: baseYmd,
     OBS, TODAY, TPERIODS, DAYS, PARTS, EXT, NEXTDAY, hourly,

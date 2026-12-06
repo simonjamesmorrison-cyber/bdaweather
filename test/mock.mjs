@@ -25,7 +25,7 @@ export function mockOM(nowMs) {
     current: { time: time[24 + local.getUTCHours()], temperature_2m: 20.4, relative_humidity_2m: 72, wind_speed_10m: 11, wind_direction_10m: 230, weather_code: 2 } };
 }
 const now = Date.now();
-const metar = { temp: 20.6, dewp: 15.1, wdir: 240, wspd: 12, obsTime: Math.floor(now / 1000) - 1800 };
+const metar = { clouds: [{ cover: 'BKN', base: 2500 }], temp: 20.6, dewp: 15.1, wdir: 240, wspd: 12, obsTime: Math.floor(now / 1000) - 1800 };
 const out = shape(mockOM(now), metar, now);
 for (const hr of [2, 9, 15, 21]) { // also check edge times
   const fake = Date.UTC(2026, 11, 4, hr + 4, 10); const o = shape(mockOM(fake), null, fake);
@@ -33,3 +33,8 @@ for (const hr of [2, 9, 15, 21]) { // also check edge times
 }
 console.log(JSON.stringify({ OBS: out.OBS, TODAY: out.TODAY, P0: out.TPERIODS[0], D1: out.DAYS[0], EXT0: out.EXT[0], ext: out.EXT.length, hourly: out.hourly.length, NEXTDAY: out.NEXTDAY, parts: Object.keys(out.PARTS) }, null, 1));
 import { writeFileSync } from 'fs'; writeFileSync(new URL('./wx.json', import.meta.url), JSON.stringify(out));
+import { metarCond } from '../functions/api/weather.js';
+console.log('metar', [
+  metarCond({ clouds: [{ cover: 'FEW' }, { cover: 'BKN' }] }), metarCond({ clouds: [{ cover: 'SCT' }], wxString: 'VCSH' }),
+  metarCond({ clouds: [{ cover: 'BKN' }], wxString: '-SHRA' }), metarCond({ clouds: [{ cover: 'CLR' }] }), metarCond({ wxString: 'TSRA' }), metarCond({})
+].map((x) => JSON.stringify(x)).join(' '));

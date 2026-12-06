@@ -68,20 +68,45 @@ s = rep(s, "'Today and tonight · Wednesday 21 Oct'", "'Today and tonight · ' +
 s = rep(s, "meta: 'Forecast issued 5:30 am Wednesday'", "meta: W ? 'Forecast updated ' + W.updated : 'Forecast issued 5:30 am Wednesday'")
 s = rep(s, "meta: 'Forecast issued 5:30 am',", "meta: W ? 'Forecast updated ' + W.updated : 'Forecast issued 5:30 am',")
 s = rep(s, "'Observed ' + OBS.time + ', L.F. Wade International Airport'",
-        "'Observed ' + OBS.time + ', ' + (OBS.source === 'model estimate' ? 'model estimate' : 'L.F. Wade International Airport')")
+        "'Observed ' + OBS.time + ', ' + (OBS.source === 'model estimate' ? 'model estimate' : 'L.F. Wade Airport')")
 s = rep(s, "    const NEXTDAY = {", "    const NEXTDAY = (W && W.NEXTDAY) || {")
 s = rep(s, "[{ short: 'Wed', date: '21 Oct', cond: TODAY.cond, text: 'Mix of sun and cloud, chance of showers',",
         "[{ short: TODAY.abbr, date: TODAY.date, cond: TODAY.cond, text: TODAY.text || 'Mix of sun and cloud, chance of showers',")
 s = rep(s, "temp: deg(P.c), cond: P.text", "temp: deg(P.c, P.f), cond: P.text")
 # Data source note
-s = rep(s, "      accent: accent,\n", "      accent: accent,\n      dataNote: W ? 'Live data · Updated ' + W.updated + ' · Forecast: Open-Meteo · Obs: aviationweather.gov' : 'Sample data · Live feed unavailable',\n")
+s = rep(s, "      accent: accent,\n", """      accent: accent,
+      dataNote: (() => {
+        if (!W) return 'Sample data · live feed unavailable';
+        return 'Updated ' + ago((Date.now() - (W.generatedMs || Date.parse(W.generated))) / 60000) + ' · Forecast: Open-Meteo (CC BY 4.0) · Observations: NOAA Aviation Weather Center, TXKF';
+      })(),
+      liveLabel: (() => {
+        if (!W) return 'Sample';
+        if (OBS.source === 'model estimate') return 'Estimate';
+        const age = OBS.ms ? (Date.now() - OBS.ms) / 60000 : null;
+        return age != null && age <= 90 ? 'Live' : 'Observed ' + (age != null ? ago(age) : OBS.time);
+      })(),
+      liveDotClass: (W && OBS.ms && (Date.now() - OBS.ms) / 60000 <= 90) ? 'livedot' : 'livedot stale',
+""")
+# Relative time helper
+s = rep(s, "    const H = now.h;\n    const W =", "    const H = now.h;\n    const ago = (m) => { m = Math.max(0, Math.round(m)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' hr ago'; };\n    const W =")
+# Current condition comes from the airport observation when there is one
+s = rep(s, "      tod = todFor(H); cond = pd.cond;\n", "      tod = todFor(H); cond = OBS.cond || pd.cond;\n")
+s = rep(s, "cond: pd.text, hiLo: 'High '", "cond: OBS.text ? OBS.text + (pd.rain >= 30 && !OBS.near && OBS.cond !== 'rain' && OBS.cond !== 'storm' ? ', chance of showers' : '') : pd.text, hiLo: 'High '")
+# Range bars for the day list
+s = rep(s, "      const ic = icon(d.cond, false);\n", """      const ic = icon(d.cond, false);
+      const ALLD = [TODAY].concat(DAYS), bMn = Math.min.apply(null, ALLD.map((x) => x.lo)), bMx = Math.max.apply(null, ALLD.map((x) => x.hi)), bSp = (bMx - bMn) || 1;
+      const bar = 'left: ' + ((d.lo - bMn) / bSp * 100).toFixed(1) + '%; width: ' + Math.max(8, (d.hi - d.lo) / bSp * 100).toFixed(1) + '%;';
+""")
+s = rep(s, "        rainColor: on ? '#8E1846' : accent,", "        rainColor: on ? '#8E1846' : accent, bar: bar,")
 if '21 Oct' in s.split('const EXT')[0].split('// BWS public forecast')[1].split('const ICONS')[1]:
     raise SystemExit('A hard-coded 21 Oct label remains in the component')
 
 # ---------- template patches ----------
 x = xdc
-x = rep(x, '<span>14-day forecast</span></button>\n</div>',
-        '<span>14-day forecast</span></button>\n<span class="datanote" style="margin-left: auto; font-size: 12px; font-weight: 500; opacity: .85; text-shadow: 0 1px 8px rgba(4,12,32,.6)">{{dataNote}}</span>\n</div>')
+x = rep(x, '<span>© {{footYear}} bdaweather</span>', '<span class="datanote">{{dataNote}}</span>\n<span>© {{footYear}} bdaweather</span>')
+x = rep(x, '<span class="livedot" aria-hidden="true"></span>Live</span>', '<span class="{{liveDotClass}}" aria-hidden="true"></span>{{liveLabel}}</span>')
+x = rep(x, '<span class="s-hi"', '<span class="s-bar" aria-hidden="true"><span style="{{sl.bar}}"></span></span>\n<span class="s-hi"')
+x = rep(x, '>Next 4 days</h2>', '>5-day forecast</h2>')
 
 page = f'''<!doctype html>
 <html lang="en">
@@ -97,10 +122,42 @@ page = f'''<!doctype html>
 html,body{{margin:0;background:var(--ground);color:var(--ink)}}
 body{{font-family:"DM Sans",system-ui,sans-serif}}
 {css}
-.datanote{{display:inline}}
+.sitefoot .datanote{{padding:0!important;font-size:12px;line-height:1.45;opacity:.8}}
 /* Live site: main menu hidden for now */
 .mainnav,.burger{{display:none!important}}
-@media (max-width:760px){{.datanote{{flex:1 1 100%;margin-left:0!important;padding-bottom:6px}}}}
+.livedot.stale{{animation:none;background:#A9B6CC;box-shadow:none}}
+/* Day list: low-high range bars */
+.s-bar{{display:none}}
+@media (max-width:1100px){{
+.slit .s-bar{{display:block;order:7;position:relative;flex:0 0 64px;height:6px;border-radius:3px;background:rgba(255,255,255,.16)}}
+.slit[aria-pressed="true"] .s-bar{{background:rgba(11,36,71,.18)}}
+.slit .s-bar>span{{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#8EC5FF,#F7A8C4)}}
+.slit[aria-pressed="true"] .s-bar>span{{background:#0B2447}}
+.slit .s-lo{{order:6!important}}
+.slit .s-hi{{order:8!important;font-size:22px!important}}
+.slit .s-chev{{order:9!important}}
+.slit .sideways{{order:10!important}}
+}}
+@media (max-width:760px){{
+/* Compact hero: number, condition and key stats in one screen */
+.leftcol{{gap:14px!important}}
+.skyroot section[aria-live]{{gap:10px!important;padding:6px 0 0!important;justify-content:flex-start!important}}
+.herorow>div:first-child{{font-size:88px!important}}
+.herorow .heroicon{{width:52px!important;height:52px!important}}
+.hero-cond{{min-height:0!important;font-size:22px!important}}
+.hero-meta{{min-height:0!important;font-size:14px!important;opacity:.9}}
+.dtoggle{{display:none!important}}
+.details{{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;max-width:none!important;margin:4px 0 0!important;padding:12px 14px!important;gap:12px 10px!important;border-radius:16px;background:rgba(8,26,58,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}}
+.details>div{{border-right:0!important;margin-right:0!important;padding:0!important}}
+.details dd:first-of-type{{font-size:16px!important}}
+.details dd+dd{{min-height:0!important;font-size:11px!important;opacity:.8}}
+/* Today joins the day list */
+.slit-today{{display:flex!important}}
+.slit-today .s-chev{{visibility:hidden}}
+.slit{{gap:10px!important}}
+.slit .s-num{{display:none}}
+.slit .sideways{{padding-left:46px!important}}
+}}
 .pv{{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;font:500 13px "DM Sans",system-ui,sans-serif;color:#0B2447}}
 .pv>button{{width:36px;height:36px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.82);color:#0B2447;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer;opacity:.75}}
 .pv>button:hover,.pv>button[aria-expanded="true"]{{opacity:1}}
@@ -230,15 +287,26 @@ body{{font-family:"DM Sans",system-ui,sans-serif}}
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 8000);
     try {{
-      const r = await fetch('/api/weather', {{ signal: ctl.signal }});
+      const r = await fetch('/api/weather', {{ signal: ctl.signal, cache: 'no-cache' }});
       const j = await r.json();
       if (r.ok && j && !j.error && j.TODAY) window.WX = j;
     }} catch (e) {{ /* keep the last good data, or the sample data */ }}
     finally {{ clearTimeout(timer); }}
   }}
   const root = ReactDOM.createRoot(document.getElementById('app'));
-  loadWX().then(() => root.render(H(App)));
-  setInterval(loadWX, 15 * 60 * 1000);
+  let lastLoad = 0, loading = false;
+  async function refresh() {{
+    if (loading) return;
+    loading = true;
+    try {{ await loadWX(); }} finally {{ loading = false; lastLoad = Date.now(); root.render(H(App)); }}
+  }}
+  refresh();
+  setInterval(refresh, 10 * 60 * 1000);
+  // Phones pause background tabs, so check again whenever the page is shown
+  const stale = () => {{ if (document.visibilityState === 'visible' && Date.now() - lastLoad > 5 * 60 * 1000) refresh(); }};
+  document.addEventListener('visibilitychange', stale);
+  window.addEventListener('focus', stale);
+  window.addEventListener('pageshow', stale);
 }})();
 </script>
 </body>
